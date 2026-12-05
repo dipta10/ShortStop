@@ -48,7 +48,7 @@
     <string name="setup_access_enabled">Accessibility is enabled</string>
     <string name="setup_test_details">2. Try an optional test. It briefly overrides blocking settings for the app you choose without changing your switches, pause, schedules, or count. After testing, return here for the result.</string>
     <string name="setup_test">Test your blocker</string>
-    <string name="setup_dashboard">Continue to dashboard</string>
+    <string name="setup_continue">Continue to app</string>
     <string name="setup_back">Back to dashboard</string>
     <string name="setup_open_app">Open app</string>
     <string name="setup_app_unavailable">The supported app is not installed or could not be opened.</string>

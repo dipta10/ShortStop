@@ -50,17 +50,23 @@ class SetupActivity : Activity() {
             setOnClickListener { chooseTestTarget() }
         }
         content.addView(testButton)
-        result = TextView(this).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
-        content.addView(result)
-        showResult(savedInstanceState?.getInt("result") ?: 0)
-        val dashboardButton = Button(this).apply {
-            setText(R.string.setup_dashboard)
+        val continueButton = Button(this).apply {
+            setText(R.string.setup_continue)
             isAllCaps = false
             textSize = 18f
-            minimumHeight = dp(64)
+            minimumHeight = dp(68)
             minimumWidth = dp(272)
             setOnClickListener { finish() }
         }
+        content.addView(continueButton, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            topMargin = dp(24)
+        })
+        result = TextView(this).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
+        content.addView(result, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+            topMargin = dp(12)
+        })
+        showResult(savedInstanceState?.getInt("result") ?: 0)
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             fitsSystemWindows = true
@@ -68,10 +74,6 @@ class SetupActivity : Activity() {
             addView(ScrollView(this@SetupActivity).apply {
                 addView(content, MATCH_PARENT, WRAP_CONTENT)
             }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
-            addView(dashboardButton, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
-                gravity = Gravity.CENTER_HORIZONTAL
-                setMargins(padding, dp(8), padding, dp(16))
-            })
         })
     }
 
