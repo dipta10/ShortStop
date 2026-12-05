@@ -14,6 +14,10 @@ ShortStop is a beta Android app with independent switches for **YouTube Shorts**
 
 **Blocked today** counts blocks since local midnight. Viewer detection uses accessibility view IDs, labels, and layout, which can change with app updates. Screen contents are not stored or transmitted. Settings, the pause deadline, and the daily count stay on your device.
 
+## Dashboard
+
+<img src="docs/screenshots/dashboard.png" alt="ShortStop dashboard showing blocker switches, schedules, and pause controls" width="320">
+
 ## Build without Android Studio
 
 Install JDK 21 and the [Android SDK command-line tools](https://developer.android.com/studio#command-tools). Set `JAVA_HOME` to your JDK and `ANDROID_HOME` to your SDK. Put `sdkmanager` and `adb` on your `PATH` (under `$ANDROID_HOME/cmdline-tools/latest/bin` and `$ANDROID_HOME/platform-tools`). From `ShortStop/`, run:
