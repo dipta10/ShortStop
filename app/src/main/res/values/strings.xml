@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">ShortStop</string>
+    <string name="switch_label">Block YouTube Shorts</string>
+    <string name="instagram_switch_label">Block Instagram Reels</string>
+    <string name="close_after_blocking">Close app after blocking</string>
+    <string name="short_form_video">SHORT-FORM VIDEO</string>
+    <string name="after_blocking">AFTER BLOCKING</string>
+    <string name="youtube_summary">Keep regular videos available.</string>
+    <string name="instagram_summary">Keep your feed and messages available.</string>
+    <string name="close_after_blocking_summary">Go to Home after exiting the viewer.</string>
+    <string name="service_description">Checks the visible YouTube and Instagram interfaces for Shorts and Reels and presses Back to dismiss the viewer. Optionally goes to the Home screen afterward. Settings and the daily block count stay on your device.</string>
+    <string name="access_warning">Accessibility access is off · Open settings</string>
+    <string name="pause_blocking">Pause for 10 minutes</string>
+    <string name="resume_blocking">Resume blocking (%1$d min left)</string>
+    <plurals name="blocked_today">
+        <item quantity="one">%d blocked today</item>
+        <item quantity="other">%d blocked today</item>
+    </plurals>
+    <string name="enable_access">Enable ShortStop in Accessibility settings.</string>
+    <string name="blocked">Take a break from Shorts.</string>
+    <string name="instagram_blocked">Take a break from Reels.</string>
+</resources>
