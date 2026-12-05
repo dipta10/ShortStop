@@ -1,8 +1,7 @@
 package com.shortstop.app
 
-import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Activity
-import android.content.ComponentName
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Typeface
@@ -11,33 +10,42 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
+import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.View
-import android.view.accessibility.AccessibilityManager
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
-import android.widget.Toast
+import java.util.Date
 
 class MainActivity : Activity() {
     private lateinit var toggles: Map<BlockTarget, Switch>
     private lateinit var accessWarning: Button
     private lateinit var blockedCount: TextView
     private lateinit var pauseButton: Button
+    private lateinit var pauseDuration: Button
+    private lateinit var resumeTime: TextView
     private val handler = Handler(Looper.getMainLooper())
     private val refreshStatus = object : Runnable {
         override fun run() {
             val count = LocalStatus.blockedToday(this@MainActivity)
             blockedCount.text = resources.getQuantityString(R.plurals.blocked_today, count, count)
-            val remaining = LocalStatus.remainingPauseMs(this@MainActivity)
+            val deadline = LocalStatus.pausedUntil(this@MainActivity)
+            val remaining = deadline - System.currentTimeMillis()
+            val minutes = LocalStatus.pauseMinutes(this@MainActivity)
             pauseButton.text = if (remaining > 0) {
                 getString(R.string.resume_blocking, (remaining + 59_999) / 60_000)
             } else {
-                getString(R.string.pause_blocking)
+                resources.getQuantityString(R.plurals.pause_blocking, minutes, minutes)
+            }
+            pauseDuration.text = getString(R.string.pause_duration, minutes)
+            resumeTime.visibility = if (remaining > 0) View.VISIBLE else View.GONE
+            if (remaining > 0) {
+                val time = DateFormat.getTimeFormat(this@MainActivity).format(Date(deadline))
+                resumeTime.text = getString(R.string.pause_ends_at, time)
             }
             handler.postDelayed(this, 1_000)
         }
@@ -60,7 +68,7 @@ class MainActivity : Activity() {
         accessWarning = actionButton(R.string.access_warning).apply {
             setTextColor(0xFFFFC987.toInt())
             visibility = View.GONE
-            setOnClickListener { openAccessibilitySettings() }
+            setOnClickListener { openSetup() }
         }
         blockedCount = TextView(this).apply {
             setTextColor(mutedColor)
@@ -68,11 +76,20 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, dp(12), 0, 0)
         }
-        pauseButton = actionButton(R.string.pause_blocking).apply {
+        pauseButton = actionButton(R.string.pause_blocking_label).apply {
             setOnClickListener {
                 LocalStatus.togglePause(this@MainActivity)
                 updateStatusNow()
             }
+        }
+
+        pauseDuration = actionButton(R.string.choose_pause_duration).apply {
+            setOnClickListener { choosePauseDuration() }
+        }
+        resumeTime = TextView(this).apply {
+            gravity = Gravity.CENTER
+            setTextColor(mutedColor)
+            visibility = View.GONE
         }
 
         val controls = LinearLayout(this).apply {
@@ -90,6 +107,12 @@ class MainActivity : Activity() {
                 addDivider()
                 addView(settingRow(R.drawable.ic_facebook, R.string.facebook_switch_label,
                     R.string.facebook_summary, toggles.getValue(BlockTarget.FACEBOOK)))
+                addDivider()
+                addView(settingRow(R.drawable.ic_tiktok, R.string.tiktok_switch_label,
+                    R.string.tiktok_summary, toggles.getValue(BlockTarget.TIKTOK)))
+            })
+            addView(actionButton(R.string.blocking_schedules).apply {
+                setOnClickListener { chooseBlockingSchedule() }
             })
             addView(sectionLabel(R.string.after_blocking).apply {
                 setPadding(0, dp(36), 0, dp(12))
@@ -100,6 +123,11 @@ class MainActivity : Activity() {
             })
             addView(blockedCount)
             addView(pauseButton)
+            addView(resumeTime)
+            addView(pauseDuration)
+            addView(actionButton(R.string.setup_title).apply {
+                setOnClickListener { openSetup() }
+            })
         }
         setContentView(ScrollView(this).apply {
             fitsSystemWindows = true
@@ -107,6 +135,10 @@ class MainActivity : Activity() {
             setBackgroundColor(backgroundColor)
             addView(controls)
         })
+        if (!shortStopPreferences.getBoolean("setup_seen", false)) {
+            shortStopPreferences.edit().putBoolean("setup_seen", true).apply()
+            openSetup(showBack = false)
+        }
     }
 
     private fun actionButton(label: Int) = Button(this).apply {
@@ -117,8 +149,24 @@ class MainActivity : Activity() {
         minimumHeight = dp(48)
     }
 
-    private fun openAccessibilitySettings() {
-        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+    private fun openSetup(showBack: Boolean = true) {
+        startActivity(Intent(this, SetupActivity::class.java).putExtra(SETUP_SHOW_BACK, showBack))
+    }
+
+    private fun choosePauseDuration() {
+        val presets = LocalStatus.pausePresets
+        AlertDialog.Builder(this)
+            .setTitle(R.string.choose_pause_duration)
+            .setSingleChoiceItems(
+                presets.map { resources.getQuantityString(R.plurals.pause_minutes, it, it) }.toTypedArray(),
+                presets.indexOf(LocalStatus.pauseMinutes(this)),
+            ) { dialog, index ->
+                LocalStatus.setPauseMinutes(this, presets[index])
+                updateStatusNow()
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun updateStatusNow() {
@@ -215,10 +263,7 @@ class MainActivity : Activity() {
             toggle.isChecked = target.isEnabled(this)
             toggle.setOnCheckedChangeListener { _, checked ->
                 target.setEnabled(this, checked)
-                if (checked && !hasAccessibilityAccess()) {
-                    Toast.makeText(this, R.string.enable_access, Toast.LENGTH_LONG).show()
-                    openAccessibilitySettings()
-                }
+                if (checked && !hasAccessibilityAccess()) openSetup()
             }
         }
     }
@@ -228,13 +273,4 @@ class MainActivity : Activity() {
         super.onPause()
     }
 
-    private fun hasAccessibilityAccess(): Boolean {
-        val ownService = ComponentName(this, ShortsService::class.java)
-        return getSystemService(AccessibilityManager::class.java)
-            .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
-            .any {
-                val service = it.resolveInfo.serviceInfo
-                ComponentName(service.packageName, service.name) == ownService
-            }
-    }
 }
