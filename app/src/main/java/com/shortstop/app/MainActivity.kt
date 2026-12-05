@@ -137,7 +137,7 @@ class MainActivity : Activity() {
         })
         if (!shortStopPreferences.getBoolean("setup_seen", false)) {
             shortStopPreferences.edit().putBoolean("setup_seen", true).apply()
-            openSetup()
+            openSetup(showBack = false)
         }
     }
 
@@ -149,8 +149,8 @@ class MainActivity : Activity() {
         minimumHeight = dp(48)
     }
 
-    private fun openSetup() {
-        startActivity(Intent(this, SetupActivity::class.java))
+    private fun openSetup(showBack: Boolean = true) {
+        startActivity(Intent(this, SetupActivity::class.java).putExtra(SETUP_SHOW_BACK, showBack))
     }
 
     private fun choosePauseDuration() {

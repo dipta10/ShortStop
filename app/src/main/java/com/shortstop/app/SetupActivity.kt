@@ -4,13 +4,18 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import android.widget.Toolbar
+
+internal const val SETUP_SHOW_BACK = "com.shortstop.app.setup.SHOW_BACK"
 
 class SetupActivity : Activity() {
     private lateinit var accessButton: Button
@@ -20,15 +25,20 @@ class SetupActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val padding = (24 * resources.displayMetrics.density).toInt()
+        val padding = dp(24)
+        val toolbar = Toolbar(this).apply {
+            setTitle(R.string.setup_title)
+            minimumHeight = dp(56)
+            if (intent.getBooleanExtra(SETUP_SHOW_BACK, false)) {
+                setNavigationIcon(R.drawable.ic_back)
+                setNavigationContentDescription(R.string.setup_back)
+                setNavigationOnClickListener { finish() }
+            }
+        }
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(padding, padding, padding, padding)
+            setPadding(padding, dp(8), padding, padding)
         }
-        content.addView(TextView(this).apply {
-            setText(R.string.setup_title)
-            textSize = 24f
-        })
         content.addView(TextView(this).apply { setText(R.string.setup_disclosure) })
         accessButton = Button(this).apply {
             setOnClickListener { openAccessibilitySettings() }
@@ -43,15 +53,29 @@ class SetupActivity : Activity() {
         result = TextView(this).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
         content.addView(result)
         showResult(savedInstanceState?.getInt("result") ?: 0)
-        content.addView(Button(this).apply {
+        val dashboardButton = Button(this).apply {
             setText(R.string.setup_dashboard)
+            isAllCaps = false
+            textSize = 18f
+            minimumHeight = dp(64)
+            minimumWidth = dp(272)
             setOnClickListener { finish() }
-        })
-        setContentView(ScrollView(this).apply {
+        }
+        setContentView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
             fitsSystemWindows = true
-            addView(content, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            addView(toolbar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            addView(ScrollView(this@SetupActivity).apply {
+                addView(content, MATCH_PARENT, WRAP_CONTENT)
+            }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+            addView(dashboardButton, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                setMargins(padding, dp(8), padding, dp(16))
+            })
         })
     }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     override fun onResume() {
         super.onResume()
