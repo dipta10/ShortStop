@@ -23,6 +23,10 @@ internal enum class BlockTarget(
     INSTAGRAM(
         "com.instagram.android", "block_instagram", R.string.instagram_switch_label,
         R.string.instagram_blocked, "clips_viewer_view_pager", "clips_viewer_root",
+    ),
+    FACEBOOK(
+        "com.facebook.katana", "block_facebook", R.string.facebook_switch_label,
+        R.string.facebook_blocked,
     );
 
     // Match dedicated viewers, not navigation tabs or inline videos in the regular feed.
@@ -70,8 +74,12 @@ class ShortsService : AccessibilityService() {
     }
 
     private fun AccessibilityNodeInfo.hasViewer(target: BlockTarget): Boolean =
-        target.viewerIds.any { id ->
-            findAccessibilityNodeInfosByViewId(id).any { it.isVisibleToUser }
+        if (target == BlockTarget.FACEBOOK) {
+            FacebookReelsDetector.isViewerOpen(this)
+        } else {
+            target.viewerIds.any { id ->
+                findAccessibilityNodeInfosByViewId(id).any { it.isVisibleToUser }
+            }
         }
 
     private fun goHomeAfterDismissal(target: BlockTarget) {

@@ -84,13 +84,12 @@ class MainActivity : Activity() {
             addView(card().apply {
                 addView(settingRow(R.drawable.ic_youtube, R.string.switch_label, R.string.youtube_summary,
                     toggles.getValue(BlockTarget.YOUTUBE)))
-                addView(View(this@MainActivity).apply { setBackgroundColor(borderColor) },
-                    LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)).apply {
-                        marginStart = dp(60)
-                        marginEnd = dp(16)
-                    })
+                addDivider()
                 addView(settingRow(R.drawable.ic_instagram, R.string.instagram_switch_label,
                     R.string.instagram_summary, toggles.getValue(BlockTarget.INSTAGRAM)))
+                addDivider()
+                addView(settingRow(R.drawable.ic_facebook, R.string.facebook_switch_label,
+                    R.string.facebook_summary, toggles.getValue(BlockTarget.FACEBOOK)))
             })
             addView(sectionLabel(R.string.after_blocking).apply {
                 setPadding(0, dp(36), 0, dp(12))
@@ -130,6 +129,14 @@ class MainActivity : Activity() {
     private fun card() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         background = rounded(panelColor, 20, borderColor)
+    }
+
+    private fun LinearLayout.addDivider() {
+        addView(View(this@MainActivity).apply { setBackgroundColor(borderColor) },
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)).apply {
+                marginStart = dp(60)
+                marginEnd = dp(16)
+            })
     }
 
     private fun sectionLabel(label: Int) = TextView(this).apply {
