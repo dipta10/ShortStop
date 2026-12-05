@@ -1,12 +1,18 @@
 # ShortStop
 
-ShortStop is a beta Android app with independent switches for **YouTube Shorts**, **Instagram Reels**, and **Facebook Reels**. Opening an enabled app's dedicated Shorts or Reels viewer shows a short message and presses Android **Back** to dismiss it. The Facebook blocker targets the standard Facebook app, not Facebook Lite or the browser. ShortStop does not force-stop apps or intentionally block inline feed videos.
+ShortStop is a beta Android app with independent switches for **YouTube Shorts**, **Instagram Reels**, **Facebook Reels**, and **TikTok**. Opening a dedicated Shorts or Reels viewer in an enabled app presses Android **Back** to dismiss it. The TikTok switch blocks the entire standard app, including its messages and profile screens, by sending you to **Home**. ShortStop does not force-stop apps or intentionally block inline feed videos. Facebook Lite, TikTok Lite, and browser versions are not covered.
 
-**Close app after blocking** is off by default. Turn it on to go to the Android Home screen after ShortStop confirms that the Shorts or Reels viewer has closed. It applies to any enabled blocker and does not force-stop the app.
+**ShortStop setup** explains what Android Accessibility access is used for and opens Android Settings to enable it. The optional **Test your blocker** step temporarily tests one supported app without changing your normal settings or daily count. Return to ShortStop to see the result. Setup is also available from the dashboard.
 
-**Pause for 10 minutes** pauses all blockers without changing your switches. Blocking resumes automatically when the timer expires, or you can tap **Resume blocking** to end the pause early. If Accessibility access is off, the dashboard shows a warning that opens Android Settings.
+**Close app after blocking** is off by default. Turn it on to go to the Android Home screen after ShortStop confirms that a Shorts or Reels viewer has closed. TikTok always goes directly to Home when its blocker is active.
 
-**Blocked today** counts Shorts and Reels blocked since local midnight. Detection uses accessibility view IDs, labels, and layout, which can change with app updates. Settings, the pause deadline, and the daily count stay on your device.
+**Pause duration** lets you choose 5, 10, 15, or 30 minutes (default: 10). Pausing applies to all blockers without changing their switches, and the dashboard shows when the pause ends. Tap **Resume blocking** to end the pause early. Changing the preset does not change a pause already in progress.
+
+**Blocking schedules** let you set one weekly window per app, on selected days in your device’s local time. The corresponding blocker switch must still be on. For example, a Monday 10 p.m.–7 a.m. schedule runs until Tuesday at 7 a.m. ShortStop checks the current schedule when it receives an event from a supported app. A pause takes priority over the schedule.
+
+**Quick Settings:** Swipe down to expand Android Quick Settings, tap its edit button, and add **ShortStop**. The tile shows whether blockers are active, paused, outside their schedules, or off. Tap it to pause for the selected duration or resume early. The tile is unavailable if Accessibility is off or no blocker is enabled, unless there is an existing pause to resume.
+
+**Blocked today** counts blocks since local midnight. Viewer detection uses accessibility view IDs, labels, and layout, which can change with app updates. Screen contents are not stored or transmitted. Settings, the pause deadline, and the daily count stay on your device.
 
 ## Build without Android Studio
 
@@ -32,7 +38,7 @@ sdkmanager 'platforms;android-36' 'build-tools;35.0.0' platform-tools
    ```
 
    Use the same command after each rebuild. The `-r` flag updates the app without clearing its settings.
-5. On your phone, open ShortStop, turn on the blockers you want, and enable **ShortStop** in Android Accessibility settings if prompted. If Android blocks access, look for **Allow restricted settings** in ShortStop’s App info menu.
+5. On your phone, open ShortStop and follow setup to enable **ShortStop** in Android Accessibility settings. If Android blocks access, look for **Allow restricted settings** in ShortStop’s App info menu. Continue to the dashboard and turn on the blockers you want.
 
 You can turn any blocker off without revoking Accessibility access. If you prefer not to use USB debugging, transfer the APK to your phone and open it there; Android may ask you to allow installs from that source.
 
@@ -42,5 +48,9 @@ You can turn any blocker off without revoking Accessibility access. If you prefe
 2. Turn on only the Instagram switch. Confirm ShortStop backs out of the Reels viewer when you open the Reels tab or a Reel from the feed. Regular Instagram browsing and YouTube Shorts should still work.
 3. Turn on only the Facebook switch. Open a Reel from the Reels tab and from a feed post. Confirm ShortStop backs out of the viewer while the regular feed and inline videos stay available.
 4. Turn on **Close app after blocking** and open a Short or Reel. Confirm you land on Android Home, then reopen the app and check that the viewer does not resume.
-5. Pause blocking and confirm the viewers can open without increasing **Blocked today**. Resume manually or wait 10 minutes, then check that the enabled blockers work again and the count increases.
-6. Disable ShortStop in Accessibility settings and confirm the dashboard warning appears. Re-enable access and check that the warning disappears and your switches keep their previous settings.
+5. On first launch, follow setup and test an installed app. Return to ShortStop and check the result. Verify that the test did not change the blocker switches or **Blocked today**.
+6. Choose a 5-minute pause and confirm the dashboard shows its end time. While paused, verify that the viewers can open without increasing **Blocked today**. End the pause early, then try another pause and let it expire.
+7. Configure a schedule that includes the current time for one app and excludes it for another. Verify that only the in-schedule app is blocked and that turning its switch off disables blocking even inside the schedule.
+8. Add the Quick Settings tile and pause from it. Verify that the dashboard shows the same pause, then resume from the tile. Leave Quick Settings open through a pause deadline and check that the tile updates.
+9. Turn on the TikTok switch and open TikTok. Verify that it returns you to Home, including when you reopen it from Recents. Pause ShortStop and verify TikTok stays open.
+10. Disable ShortStop in Accessibility settings and confirm the dashboard warning appears. Re-enable access and check that the warning disappears and your switches keep their previous settings.
